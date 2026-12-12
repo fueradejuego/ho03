@@ -117,36 +117,61 @@
 <div class="zfp" data-zfp=""></div>
 
 <script>
-(function () {
   'use strict';
 
-  /* ---------- Configuración por defecto (sobrescribible con window.ZFP_CONFIG) ---------- */
+  /* ---------- Configuración por defecto (se puede sobrescribir) ---------- */
+  var SITE = 'https://zicotvhd.xyz';
   var DEFAULT = {
-    title: 'IPTV — M+ LaLigaTV / DAZN LaLiga',
-    meta: 'Canales deportivos ES · Reproductor estilo Fuera de Juego',
-    poster: 'https://via.placeholder.com/640x360/0f1015/e50914?text=Selecciona+un+canal',
-
+    title: 'FUERA DE JUEGO',
+    meta: ' Sábado, 12 de diciembre de 2026',
+    poster: 'https://png.pngtree.com/png-vector/20221122/ourmid/pngtree-football-offside-flag-png-image_6454641.png',
+       
     sources: [
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTVHD',  url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/26046?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTVHD+', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/26248?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTVHD 235', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27224?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV',    url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/435?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTVSD',  url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/26247?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV FULL HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/3849?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV 4K', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/26142?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV 2 HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/26048?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV 2 FULL HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/26045?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV 3 HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/28987?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] M+ LaLigaTV',  label: 'M+ LaLigaTV 4', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/32159?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27160?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA HD+', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27173?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA HD 235', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27226?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27174?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA SD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27170?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA FULL HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27175?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA 4K', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27168?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA 2 HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27161?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' },
-      { group: '[ES] DAZN LALIGA',  label: 'DAZN LALIGA 2 FULL HD', url: 'https://oficialproxy.com/p/29b5042c/wtwRAg8Sho/449234377493/27163?h=edefdf587861a5e2af96d2c91d9e2d9355486668&z=147.78.102.22&i=131248' }
+ 
+     
+
+         
+{ group: '12/12/26 Liga4 EA Sports',  label: '21:00   Betis - Racing de Santander', url:   SITE + '/api/player/1'},
+{ group: '12/12/26 Liga4 EA Sports',  label: '21:00   Betis - Racing de Santander', url:   SITE + '/api/player/0'},
+
+{ group: '12/12/26 Liga4 Hypermotion',  label: '21:00   Las Palmas - Celta de Vigo II', url:   SITE + '/api/player/12'}, 
+
+{ group: '13/12/26 Liga1 EA Sports',  label: '14:00   Atlético de Madrid - Valencia', url:   SITE + '/api/player/1'},
+{ group: '13/12/26 Liga1 EA Sports',  label: '14:00   Atlético de Madrid - Valencia', url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+{ group: '13/12/26 Liga Hypermotion',  label: '14:00    Éibar - Sporting', url:   SITE + '/api/player/12'}, 
+{ group: '13/12/26 Premier League',  label: '15:00   Arsenal - Bourne', url:   SITE + '/api/player/2'},    
+
+
+{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url:   SITE + '/api/player/42771'},
+{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url:   SITE + '/api/player/4'},
+ { group: '13/12/26 Premier1 League',  label: '17:30  Coventry - Aston Villa', url:   SITE + '/api/player/2'},    
+
+
+{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url:   SITE + '/api/player/1'},
+{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url:    'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+
+{ group: '13/12/26 Premier2 League',  label: '20:00  Cr.Palace - Man.United', url:   SITE + '/api/player/2'},  
+
+
+{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url:   SITE + '/api/player/1'},
+{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url:  ' https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+         
+{ group: '00/12/26 Liga1 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
+{ group: '00/12/26 Liga1 EA',  label: 'DLiga', url:  'https://kpores.ru/embed/dazn-laliga' },          
+
+
+         
+{ group: '02',  label: 'Aragon TV', url:  'https://streamer2.zapitv.com/aragonTV/index.m3u8' }, 
+
+      { group: 'English',  label: 'FOX Sports 2 \u00b7 HD',        url: 'https://exmxbxe.cfd/embed/tntsports1-uk' },
+      { group: 'English',  label: 'FUBO Sports Network \u00b7 FHD', url: 'https://xyzstreams.st/embed?fubosn' },
+      { group: '\u010ce\u0161tina', label: 'Sport 1 \u00b7 FHD',   url: 'https://google.com/play/play_other.php?id=710' },
+      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 UHD',     url: 'https://vcdn-4758.website/shopping2/?channel_id=polsat_sport1' },
+      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 HD',      url: 'https://vcdn-4758.website/shopping2/?channel_id=polsat_sport1_720p' },
+      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 SD',      url: 'https://lovetier.bz/player/POLSATSPORTPL' },
+     
+       
+
     ]
   };
 
