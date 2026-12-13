@@ -2,22 +2,36 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>MY Sports</title>
+<title>TFLIX · 02/12/2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
 
 <!-- ============================================================
-     MODELO: reproductor + fuentes al estilo https://fueradejuego.github.io/fdj
-     Estructura: título + poster | reproductor (stage) + lista de fuentes (aside)
-     Responsive: en pantallas grandes grid 2 columnas; en móvil se apila.
-     Soporta HLS, DASH, archivos de video y iframes embed.
-     Sin scripts de terceros salvo hls.js / dash.js cargados bajo demanda.
+     FRAGMENTO B · Reproductor + fuentes  (CONFIGURABLE)
+     ------------------------------------------------------------
+     Igual que el fragmento A, pero el título y las fuentes se
+     pasan por parámetro, así sirve para CUALQUIER evento.
+
+     Formas de usarlo (elige una):
+       1) Define window.ZFP_CONFIG ANTES de este script.
+       2) Pon atributos data-* en el div:  data-title, data-meta,
+          data-poster, data-sources='[{"group":"...","label":"...","url":"..."}]'
+       3) Llama después:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
+
+     Puedes poner VARIOS <div data-zfp> y cada uno monta su reproductor.
+     Sin chat, sin anuncios, sin scripts de terceros.
      ============================================================ -->
+
+<!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
+     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
+     responsive (usan un ancho de 980px). -->
 
 <style>
   /* ===== Adaptado a la resolución del dispositivo (responsive) ===== */
   .zfp{--bg:#0f1015;--panel:#161821;--panel2:#1c1f2b;--line:#282c3a;--txt:#e9ecf3;
     --dim:#98a2b8;--accent:#e50914;--accent2:#3ea6ff;--ok:#39d98a;
-    --zfp-player-w:640px;
+    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en móvil se apila */
     background:var(--bg);color:var(--txt);
     padding:clamp(10px,2.4vw,16px);border-radius:14px;
     font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -38,13 +52,19 @@
   @media (max-width:820px){ .zfp .grid{grid-template-columns:1fr} }
   .zfp .stage{position:relative;width:100%;background:#000;
     border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  /* Alto 16:9 con respaldo para Safari < 15 (sin aspect-ratio) */
   @supports (aspect-ratio:16/9){ .zfp .stage{aspect-ratio:16/9} }
   @supports not (aspect-ratio:16/9){ .zfp .stage::before{content:"";display:block;padding-top:56.25%} }
+  /* Móvil apaisado: limita el alto para que quepan las fuentes */
   @media (max-height:560px) and (orientation:landscape){
     .zfp .stage{max-height:72vh;margin-inline:auto}
   }
   .zfp .stage>iframe,.zfp .stage>video{position:absolute;top:0;right:0;bottom:0;left:0;
     width:100%;height:100%;border:0;display:block;background:#000}
+  /* Pantalla completa: el reproductor ocupa toda la ventana */
+  .zfp .stage:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;
+    border:0;border-radius:0;background:#000}
+  .zfp .stage:-webkit-full-screen{width:100vw;height:100vh;max-height:none;border:0;border-radius:0}
   .zfp .empty{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:8px;
     align-items:center;justify-content:center;color:var(--dim);text-align:center;padding:18px}
   .zfp .empty .big{font-size:36px;opacity:.5}
@@ -57,19 +77,11 @@
   .zfp .btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
     border-radius:9px;padding:7px 11px;font:600 12.5px/1 inherit;cursor:pointer}
   .zfp .btn:hover{border-color:#3a4664;background:#222634}
+  .zfp .qsel{max-width:140px;padding:6px 8px;font:600 12.5px/1 inherit;cursor:pointer}
   .zfp aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;
     padding:11px;max-height:min(72vh,620px);overflow:auto;-webkit-overflow-scrolling:touch}
   @media (max-width:820px){ .zfp aside{max-height:none;overflow:visible} }
   .zfp h2{margin:2px 0 10px;font-size:14px}
-  .zfp .search{position:relative;margin-bottom:9px;width:100%}
-  .zfp .search input{width:100%;background:var(--panel2);border:1px solid var(--line);
-    color:var(--txt);border-radius:9px;padding:8px 10px 8px 34px;font:500 13px/1.3 inherit;
-    outline:none}
-  .zfp .search input::placeholder{color:var(--dim)}
-  .zfp .search input:focus{border-color:#3a4664;background:#222634}
-  .zfp .search::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);
-    color:var(--dim);font-size:13px}
-  .zfp .hidden{display:none !important}
   .zfp .grp{margin-bottom:11px}
   .zfp .glabel{color:var(--dim);font-size:11px;text-transform:uppercase;
     letter-spacing:.6px;margin:0 0 6px 2px}
@@ -110,68 +122,84 @@
   }
 </style>
 
-</head>
-<body>
-
-<!-- Aquí se monta el reproductor. Se puede sobrescribir con window.ZFP_CONFIG antes del script. -->
-<div class="zfp" data-zfp=""></div>
+<!-- Aquí se monta el reproductor. Añade atributos data-* si quieres
+     sobrescribir el título/fuentes por defecto. -->
+<div class="zfp" data-zfp></div>
 
 <script>
+(function () {
   'use strict';
 
   /* ---------- Configuración por defecto (se puede sobrescribir) ---------- */
-  var SITE = 'https://zicotvhd.xyz';
+  var SITE = 'https://bp.zicotv.cc';
   var DEFAULT = {
-    title: 'FUERA DE JUEGO',
-    meta: ' Sábado, 12 de diciembre de 2026',
-    poster: 'https://png.pngtree.com/png-vector/20221122/ourmid/pngtree-football-offside-flag-png-image_6454641.png',
-       
+    title: 'TFLIX',
+    meta: 'Miércoles, 2 de diciembre de 2026 · Partidos en directo',
+    poster: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26bd.png',
     sources: [
- 
-     
-
-         
-{ group: '12/12/26 Liga4 EA Sports',  label: '21:00   Betis - Racing de Santander', url:   SITE + '/api/player/1'},
-{ group: '12/12/26 Liga4 EA Sports',  label: '21:00   Betis - Racing de Santander', url:   SITE + '/api/player/0'},
-
-{ group: '12/12/26 Liga4 Hypermotion',  label: '21:00   Las Palmas - Celta de Vigo II', url:   SITE + '/api/player/12'}, 
-
-{ group: '13/12/26 Liga1 EA Sports',  label: '14:00   Atlético de Madrid - Valencia', url:   SITE + '/api/player/1'},
-{ group: '13/12/26 Liga1 EA Sports',  label: '14:00   Atlético de Madrid - Valencia', url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
-{ group: '13/12/26 Liga Hypermotion',  label: '14:00    Éibar - Sporting', url:   SITE + '/api/player/12'}, 
-{ group: '13/12/26 Premier League',  label: '15:00   Arsenal - Bourne', url:   SITE + '/api/player/2'},    
-
-
-{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url:   SITE + '/api/player/42771'},
-{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url:   SITE + '/api/player/4'},
- { group: '13/12/26 Premier1 League',  label: '17:30  Coventry - Aston Villa', url:   SITE + '/api/player/2'},    
-
-
-{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url:   SITE + '/api/player/1'},
-{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url:    'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
-
-{ group: '13/12/26 Premier2 League',  label: '20:00  Cr.Palace - Man.United', url:   SITE + '/api/player/2'},  
-
-
-{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url:   SITE + '/api/player/1'},
-{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url:  ' https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
-         
-{ group: '00/12/26 Liga1 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
-{ group: '00/12/26 Liga1 EA',  label: 'DLiga', url:  'https://kpores.ru/embed/dazn-laliga' },          
-
-
-         
-{ group: '02',  label: 'Aragon TV', url:  'https://streamer2.zapitv.com/aragonTV/index.m3u8' }, 
-
-      { group: 'English',  label: 'FOX Sports 2 \u00b7 HD',        url: 'https://exmxbxe.cfd/embed/tntsports1-uk' },
-      { group: 'English',  label: 'FUBO Sports Network \u00b7 FHD', url: 'https://xyzstreams.st/embed?fubosn' },
-      { group: '\u010ce\u0161tina', label: 'Sport 1 \u00b7 FHD',   url: 'https://google.com/play/play_other.php?id=710' },
-      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 UHD',     url: 'https://vcdn-4758.website/shopping2/?channel_id=polsat_sport1' },
-      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 HD',      url: 'https://vcdn-4758.website/shopping2/?channel_id=polsat_sport1_720p' },
-      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 SD',      url: 'https://lovetier.bz/player/POLSATSPORTPL' },
-     
-       
-
+        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
+        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
+        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://zicotv.cc/api/player/4"},
+        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://zicotv.cc/api/player/9"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://zicotv.cc/api/player/4"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://zicotv.cc/api/player/9"},
+        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
+        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
+        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Copa del Rey",label: "19:00  Club Portugalete - RC Deportivo",url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"},
+        {group: "02/12/26 Copa del Rey",label: "19:00  Club Portugalete - RC Deportivo",url: "https://zicotv.cc/api/player/9"},
+        {group: "02/12/26 Copa del Rey",label: "19:00  Club Portugalete - RC Deportivo",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 Copa del Rey",label: "21:00  Sestao River - Villarreal",url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"},
+        {group: "02/12/26 Copa del Rey",label: "21:00  Sestao River - Villarreal",url: "https://zicotv.cc/api/player/9"},
+        {group: "02/12/26 Copa del Rey",label: "21:00  Sestao River - Villarreal",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 Copa del Rey",label: "21:00  Arosa - Celta de Vigo",url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"},
+        {group: "02/12/26 Copa del Rey",label: "21:00  Arosa - Celta de Vigo",url: "https://zicotv.cc/api/player/9"},
+        {group: "02/12/26 Copa del Rey",label: "21:00  Arosa - Celta de Vigo",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
+        {group: "02/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 DFB-Pokal",label: "18:00  Bayer Leverkusen - RB Leipzig",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 DFB-Pokal",label: "18:00  Bayer Leverkusen - RB Leipzig",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
+        {group: "02/12/26 DFB-Pokal",label: "18:00  Bayer Leverkusen - RB Leipzig",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 DFB-Pokal",label: "20:45  VfL Bochum - Augsburg",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 DFB-Pokal",label: "20:45  VfL Bochum - Augsburg",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
+        {group: "02/12/26 DFB-Pokal",label: "20:45  VfL Bochum - Augsburg",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 DFB-Pokal",label: "20:45  Eintracht Frankfurt - Borussia Dortmund",url: "https://zicotv.cc/api/player/19"},
+        {group: "02/12/26 DFB-Pokal",label: "20:45  Eintracht Frankfurt - Borussia Dortmund",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
+        {group: "02/12/26 DFB-Pokal",label: "20:45  Eintracht Frankfurt - Borussia Dortmund",url: "https://zicotv.cc/api/player/2"},
+        {group: "02/12/26 Escocia",label: "20:45  Dundee - Celtic",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
+        {group: "02/12/26 Escocia",label: "20:45  Dundee - Celtic",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}}
     ]
   };
 
@@ -179,7 +207,6 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function hostOf(u) { try { return new URL(u, location.href).host; } catch (e) { return ''; } }
   function detectKind(u) {
-    if (u.includes('oficialproxy.com')) return 'hls';
     if (/\.m3u8(\?|#|$)/i.test(u)) return 'hls';
     if (/\.mpd(\?|#|$)/i.test(u))  return 'dash';
     if (/\.(mp4|m4v|mov|webm|ogv|ogg)(\?|#|$)/i.test(u)) return 'file';
@@ -217,31 +244,32 @@
       '<div class="grid">' +
         '<div>' +
           '<div class="stage" data-stage>' +
-            '<div class="empty"><div class="big">▶</div><div>Elige una fuente de la lista para empezar</div></div>' +
+            '<div class="empty"><div class="big">\u25b6</div><div>Elige una fuente de la lista para empezar</div></div>' +
           '</div>' +
           '<div class="bar">' +
             '<div class="now" data-now>Sin fuente seleccionada</div>' +
-            '<a class="btn" data-open target="_blank" rel="noopener" hidden>-</a>' +
-            '<button class="btn" data-copy hidden>-</button>' +
-            '<button class="btn" data-stop hidden>-</button>' +
+            '<select class="btn qsel" data-quality aria-label="Calidad de v\u00eddeo" hidden></select>' +
+            '<button class="btn" data-fs title="Pantalla completa" aria-label="Pantalla completa" hidden>\u26f6</button>' +
+
+
           '</div>' +
         '</div>' +
         '<aside><h2>Fuentes <span data-count style="color:var(--dim);font-size:12px"></span></h2>' +
-          '<div class="search"><input type="search" data-search placeholder="Buscar canal…"></div>' +
           '<div data-sources></div></aside>' +
       '</div>';
 
     var stage   = root.querySelector('[data-stage]');
     var nowEl   = root.querySelector('[data-now]');
-    var openEl  = root.querySelector('[data-open]');
-    var copyEl  = root.querySelector('[data-copy]');
-    var stopEl  = root.querySelector('[data-stop]');
+    var fsEl    = root.querySelector('[data-fs]');
     var countEl = root.querySelector('[data-count]');
+    var qualityEl = root.querySelector('[data-quality]');
 
-    var hlsInstance = null, dashInstance = null;
+    var hlsInstance = null, dashInstance = null, shakaInstance = null;
     var currentUrl = '', activeBtn = null, activeCard = null;
+    var qualityApply = null, qualityTracks = [];
     var cards = [], cardSeq = 0;
 
+    /* Cierra los desplegables abiertos salvo el indicado */
     function closeCards(except) {
       cards.forEach(function (c) {
         if (c === except) return;
@@ -251,9 +279,95 @@
       });
     }
 
+    /* ---------- Selector de calidad ---------- */
+    function showQualities(items, apply) {
+      qualityTracks = items || [];
+      qualityApply = apply || null;
+      if (qualityTracks.length < 2) {
+        qualityEl.hidden = true; qualityEl.innerHTML = '';
+        return;
+      }
+      var html = '<option value="auto">Auto</option>';
+      qualityTracks.forEach(function (it, i) {
+        html += '<option value="' + i + '">' + esc(it.label) + '</option>';
+      });
+      qualityEl.innerHTML = html;
+      qualityEl.value = 'auto';
+      qualityEl.hidden = false;
+    }
+
+    function setupShakaQualities(player) {
+      var tracks = (player.getVariantTracks() || []).slice();
+      tracks.sort(function (a, b) {
+        return (b.height || 0) - (a.height || 0) || (b.bandwidth || 0) - (a.bandwidth || 0);
+      });
+      var seen = {}, items = [];
+      tracks.forEach(function (t) {
+        var label = t.height ? t.height + 'p' : Math.round((t.bandwidth || 0) / 1000) + ' kbps';
+        if (seen[label]) return;
+        seen[label] = true;
+        items.push({ track: t, label: label });
+      });
+      showQualities(items, function (item) {
+        if (!shakaInstance) return;
+        if (!item) {
+          shakaInstance.configure({ abr: { enabled: true } });
+          return;
+        }
+        try { shakaInstance.configure({ abr: { enabled: false } }); } catch (e) {}
+        shakaInstance.selectVariantTrack(item.track, true);
+      });
+    }
+
+    function setupHlsQualities(hls) {
+      var list = (hls.levels || []).map(function (lvl, i) {
+        var label = lvl.height ? lvl.height + 'p' : Math.round((lvl.bitrate || 0) / 1000) + ' kbps';
+        return { index: i, label: label, height: lvl.height || 0, bitrate: lvl.bitrate || 0 };
+      });
+      list.sort(function (a, b) { return b.height - a.height || b.bitrate - a.bitrate; });
+      var seen = {}, items = [];
+      list.forEach(function (it) {
+        if (seen[it.label]) return;
+        seen[it.label] = true;
+        items.push(it);
+      });
+      showQualities(items, function (item) {
+        if (hlsInstance) hlsInstance.currentLevel = item ? item.index : -1;
+      });
+    }
+
+    function setupDashQualities(player) {
+      var list = (player.getBitrateInfoListFor('video') || []).slice();
+      list.sort(function (a, b) {
+        return (b.height || 0) - (a.height || 0) || (b.bitrate || 0) - (a.bitrate || 0);
+      });
+      var seen = {}, items = [];
+      list.forEach(function (q) {
+        var label = q.height ? q.height + 'p' : Math.round((q.bitrate || 0) / 1000) + ' kbps';
+        if (seen[label]) return;
+        seen[label] = true;
+        items.push({ q: q, label: label });
+      });
+      showQualities(items, function (item) {
+        if (!dashInstance) return;
+        var auto = !item;
+        dashInstance.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: auto } } } });
+        if (item) dashInstance.setQualityFor('video', item.q.qualityIndex);
+      });
+    }
+
     function teardown() {
       if (hlsInstance)  { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
       if (dashInstance) { try { dashInstance.reset(); }   catch (e) {} dashInstance = null; }
+      qualityEl.hidden = true; qualityEl.innerHTML = '';
+      qualityApply = null; qualityTracks = [];
+      if (shakaInstance) {
+        try {
+          var sp = shakaInstance.destroy();
+          if (sp && sp['catch']) sp['catch'](function () {});
+        } catch (e) {}
+        shakaInstance = null;
+      }
       stage.innerHTML = '';
     }
     function showNote(t) {
@@ -261,23 +375,66 @@
       stage.appendChild(n);
     }
     function emptyState() {
-      stage.innerHTML = '<div class="empty"><div class="big">▶</div><div>Elige una fuente de la lista para empezar</div></div>';
+      stage.innerHTML = '<div class="empty"><div class="big">\u25b6</div><div>Elige una fuente de la lista para empezar</div></div>';
+
     }
 
-    function play(url) {
+    /* DASH protegido (ClearKey): se reproduce con Shaka Player */
+    function playDRM(url, drm) {
+      loadScript('https://cdn.jsdelivr.net/npm/shaka-player@4/dist/shaka-player.compiled.js').then(function () {
+        if (!window.shaka) throw new Error('Shaka Player no disponible');
+        if (window.shaka.polyfill && window.shaka.polyfill.installAll) window.shaka.polyfill.installAll();
+
+        var video = document.createElement('video');
+        video.controls = true; video.autoplay = true; video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        stage.appendChild(video);
+
+        shakaInstance = new window.shaka.Player(video);
+
+        var kid = String(drm.kid).replace(/-/g, '').toLowerCase();
+        var key = String(drm.key).replace(/-/g, '').toLowerCase();
+        var clearKeys = {};
+        clearKeys[kid] = key;
+        shakaInstance.configure({ drm: { clearKeys: clearKeys } });
+
+        shakaInstance.addEventListener('error', function (ev) {
+          var detail = ev && ev.detail;
+          showNote('Error de reproducción: ' + ((detail && detail.message) || 'DRM'));
+        });
+
+        shakaInstance.load(url).then(function () {
+          if (!shakaInstance) return;
+          setupShakaQualities(shakaInstance);
+          var p = video.play();
+          if (p && p['catch']) p['catch'](function () {});
+        })['catch'](function (e) {
+          showNote('No se pudo reproducir el DASH protegido: ' + e.message);
+        });
+      })['catch'](function (e) {
+        showNote('No se pudo cargar Shaka Player: ' + e.message);
+      });
+    }
+
+    function play(url, drm) {
       teardown();
       currentUrl = url;
       var kind = detectKind(url);
+
+      if (drm && kind !== 'embed') { playDRM(url, drm); return; }
 
       if (kind === 'embed') {
         var f = document.createElement('iframe');
         f.src = url; f.title = 'Reproductor';
         f.setAttribute('allowfullscreen', '');
+        f.setAttribute('webkitallowfullscreen', '');
+        f.setAttribute('mozallowfullscreen', '');
         f.setAttribute('referrerpolicy', 'no-referrer');
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         stage.appendChild(f);
         showNote('DISFRUTA DEL EVENTO');
         return;
+
       }
 
       var video = document.createElement('video');
@@ -292,6 +449,9 @@
         loadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js').then(function () {
           if (!window.Hls || !window.Hls.isSupported()) throw new Error('HLS no soportado');
           hlsInstance = new window.Hls({ lowLatencyMode: true });
+          hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            if (hlsInstance) setupHlsQualities(hlsInstance);
+          });
           hlsInstance.loadSource(url); hlsInstance.attachMedia(video);
         })['catch'](function (e) { showNote('No se pudo reproducir el HLS: ' + e.message); });
         return;
@@ -301,27 +461,29 @@
         loadScript('https://cdn.dashjs.org/latest/dash.all.min.js').then(function () {
           if (!window.dashjs) throw new Error('dash.js no disponible');
           dashInstance = window.dashjs.MediaPlayer().create();
+          dashInstance.on(window.dashjs.MediaPlayer.events.STREAM_INITIALIZED, function () {
+            if (dashInstance) setupDashQualities(dashInstance);
+          });
           dashInstance.initialize(video, url, true);
         })['catch'](function (e) { showNote('No se pudo reproducir el DASH: ' + e.message); });
       }
     }
 
-    function selectSource(btn, url, label) {
+    function selectSource(btn, url, label, drm) {
       if (activeBtn) activeBtn.classList.remove('active');
       activeBtn = btn; if (btn) btn.classList.add('active');
       if (activeCard) activeCard.classList.remove('active');
       activeCard = btn ? btn.closest('.evt') : null;
       if (activeCard) activeCard.classList.add('active');
-      play(url);
+      play(url, drm);
       nowEl.innerHTML = '<b>' + esc(label) + '</b>';
-      openEl.href = url; openEl.hidden = false;
-      copyEl.hidden = false; stopEl.hidden = false;
+      fsEl.hidden = false;
     }
 
     function stop() {
       teardown(); emptyState();
       nowEl.textContent = 'Sin fuente seleccionada';
-      openEl.hidden = true; copyEl.hidden = true; stopEl.hidden = true;
+      fsEl.hidden = true;
       if (activeBtn) { activeBtn.classList.remove('active'); activeBtn = null; }
       if (activeCard) { activeCard.classList.remove('active'); activeCard = null; }
       currentUrl = '';
@@ -330,19 +492,21 @@
     /* ---------- Lista de fuentes ---------- */
     function normLabel(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
+    /* Etiqueta genérica: no revela el destino del enlace */
     function linkName() { return 'canal'; }
 
-    function makeItem(url, label, eventLabel) {
+    function makeItem(url, label, eventLabel, drm) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'src';
       b.innerHTML = '<span class="dot"></span><span class="txt">' +
         '<span class="nm">' + esc(label) + '</span></span>';
       b.addEventListener('click', function () {
-        selectSource(b, url, eventLabel ? eventLabel + ' · ' + label : label);
+        selectSource(b, url, eventLabel ? eventLabel + ' \u00b7 ' + label : label, drm);
       });
       return b;
     }
 
+    /* Ficha desplegable para un evento con varios enlaces */
     function makeEventCard(label, links) {
       var card = document.createElement('div');
       card.className = 'evt';
@@ -353,7 +517,7 @@
       head.innerHTML = '<span class="dot"></span>' +
         '<span class="txt"><span class="nm">' + esc(label) + '</span>' +
         '<span class="sub">' + links.length + ' fuentes</span></span>' +
-        '<span class="chev" aria-hidden="true">▾</span>';
+        '<span class="chev" aria-hidden="true">\u25be</span>';
       card.appendChild(head);
 
       var panel = document.createElement('div');
@@ -362,7 +526,7 @@
       head.setAttribute('aria-controls', panel.id);
 
       links.forEach(function (l, i) {
-        panel.appendChild(makeItem(l.url, linkName() + ' ' + (i + 1), label));
+        panel.appendChild(makeItem(l.url, linkName() + ' ' + (i + 1), label, l.drm));
       });
       card.appendChild(panel);
 
@@ -386,6 +550,7 @@
       else t.textContent = title;
       g.appendChild(t);
 
+      /* Agrupa por etiqueta (mismo evento) conservando el orden de la lista */
       var order = [], byLabel = {};
       items.forEach(function (it) {
         var key = normLabel(it.label);
@@ -394,14 +559,14 @@
           order.push(key);
         }
         var ev = byLabel[key];
-        if (ev.urls[it.url]) return;
+        if (ev.urls[it.url]) return;   // enlace repetido: se ignora
         ev.urls[it.url] = true;
-        ev.links.push({ url: it.url });
+        ev.links.push({ url: it.url, drm: it.drm });
       });
 
       order.forEach(function (key) {
         var ev = byLabel[key];
-        if (ev.links.length === 1) g.appendChild(makeItem(ev.links[0].url, ev.label));
+        if (ev.links.length === 1) g.appendChild(makeItem(ev.links[0].url, ev.label, null, ev.links[0].drm));
         else g.appendChild(makeEventCard(ev.label, ev.links));
       });
       box.appendChild(g);
@@ -415,46 +580,41 @@
       list.forEach(function (s) {
         var g = s.group || 'Fuentes';
         if (!byGroup[g]) { byGroup[g] = []; order.push(g); }
-        byGroup[g].push({ url: s.url, label: s.label || hostOf(s.url) });
+        byGroup[g].push({ url: s.url, label: s.label || hostOf(s.url), drm: s.drm });
       });
       order.forEach(function (g) { addGroup(box, g, byGroup[g]); });
       countEl.textContent = list.length;
     }
 
     /* ---------- Acciones ---------- */
-    copyEl.addEventListener('click', function () {
-      if (!currentUrl) return;
-      var done = function () {
-        var old = copyEl.textContent;
-        copyEl.textContent = '¡Copiado!';
-        setTimeout(function () { copyEl.textContent = old; }, 1200);
-      };
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(currentUrl).then(done, done);
-        else done();
-      } catch (e) { done(); }
+    qualityEl.addEventListener('change', function () {
+      if (!qualityApply) return;
+      qualityApply(qualityEl.value === 'auto' ? null : qualityTracks[Number(qualityEl.value)]);
     });
-    stopEl.addEventListener('click', stop);
+
+    /* Agrandar el reproductor (funciona con iframe, vídeo, HLS y DASH) */
+    function syncFsButton() {
+      var on = document.fullscreenElement === stage;
+      fsEl.textContent = on ? '\u2715' : '\u26f6';
+      fsEl.title = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+    }
+    fsEl.addEventListener('click', function () {
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) {
+          var ep = document.exitFullscreen();
+          if (ep && ep['catch']) ep['catch'](function () {});
+        }
+        return;
+      }
+      var req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (!req) return;
+      var p = req.call(stage);
+      if (p && p['catch']) p['catch'](function () {});
+    });
+    document.addEventListener('fullscreenchange', syncFsButton);
+    document.addEventListener('webkitfullscreenchange', syncFsButton);
 
     buildSources();
-
-    /* ---------- Buscador de canales ---------- */
-    var searchEl = root.querySelector('[data-search]');
-    if (searchEl) {
-      searchEl.addEventListener('input', function () {
-        var term = searchEl.value.toLowerCase().trim();
-        var items = root.querySelectorAll('[data-sources] .src, [data-sources] .evt');
-        items.forEach(function (it) {
-          var txt = it.textContent.toLowerCase();
-          if (term === '' || txt.indexOf(term) !== -1) {
-            it.classList.remove('hidden');
-          } else {
-            it.classList.add('hidden');
-          }
-        });
-      });
-    }
-
     return root.__zfp;
   }
 
@@ -472,5 +632,20 @@
 })();
 </script>
 
-</body>
+<!-- ------------------------------------------------------------
+     EJEMPLO: otro evento con configuración propia.
+     (Descomenta y define window.ZFP_CONFIG ANTES de este script,
+      o llama a ZFP.init() después.)
+
+     window.ZFP_CONFIG = {
+       title: 'España vs Italia',
+       meta: 'Amistoso · 20/11/2026 21:00 · Estadio Santiago Bernabéu',
+       poster: 'https://ejemplo.com/poster.jpg',
+       sources: [
+         { group: 'ZicoTV', label: 'La 1', url: 'https://bp.zicotv.cc/api/player/1' },
+         { group: 'English', label: 'ESPN · HD', url: 'https://dlhd.pk/stream/stream-149.php' }
+       ]
+     };
+     ------------------------------------------------------------ -->
+     </body>
 </html>
