@@ -2,36 +2,36 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>TFLIX Â· 02/12/2026</title>
+<title>TFLIX · 02/12/2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
 
 <!-- ============================================================
-     FRAGMENTO B Â· Reproductor + fuentes  (CONFIGURABLE)
+     FRAGMENTO B · Reproductor + fuentes  (CONFIGURABLE)
      ------------------------------------------------------------
-     Igual que el fragmento A, pero el tÃ­tulo y las fuentes se
-     pasan por parÃ¡metro, asÃ­ sirve para CUALQUIER evento.
+     Igual que el fragmento A, pero el título y las fuentes se
+     pasan por parámetro, así sirve para CUALQUIER evento.
 
      Formas de usarlo (elige una):
        1) Define window.ZFP_CONFIG ANTES de este script.
        2) Pon atributos data-* en el div:  data-title, data-meta,
           data-poster, data-sources='[{"group":"...","label":"...","url":"..."}]'
-       3) Llama despuÃ©s:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
+       3) Llama después:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
 
      Puedes poner VARIOS <div data-zfp> y cada uno monta su reproductor.
      Sin chat, sin anuncios, sin scripts de terceros.
      ============================================================ -->
 
-<!-- AdaptaciÃ³n al dispositivo: si tu pÃ¡gina no lo tiene ya, aÃ±ade esta
-     etiqueta en el <head>. Sin ella, los mÃ³viles no aplican el diseÃ±o
+<!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
+     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
      responsive (usan un ancho de 980px). -->
 
 <style>
-  /* ===== Adaptado a la resoluciÃ³n del dispositivo (responsive) ===== */
+  /* ===== Adaptado a la resolución del dispositivo (responsive) ===== */
   .zfp{--bg:#0f1015;--panel:#161821;--panel2:#1c1f2b;--line:#282c3a;--txt:#e9ecf3;
     --dim:#98a2b8;--accent:#e50914;--accent2:#3ea6ff;--ok:#39d98a;
-    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en mÃ³vil se apila */
+    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en móvil se apila */
     background:var(--bg);color:var(--txt);
     padding:clamp(10px,2.4vw,16px);border-radius:14px;
     font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -55,7 +55,7 @@
   /* Alto 16:9 con respaldo para Safari < 15 (sin aspect-ratio) */
   @supports (aspect-ratio:16/9){ .zfp .stage{aspect-ratio:16/9} }
   @supports not (aspect-ratio:16/9){ .zfp .stage::before{content:"";display:block;padding-top:56.25%} }
-  /* MÃ³vil apaisado: limita el alto para que quepan las fuentes */
+  /* Móvil apaisado: limita el alto para que quepan las fuentes */
   @media (max-height:560px) and (orientation:landscape){
     .zfp .stage{max-height:72vh;margin-inline:auto}
   }
@@ -114,7 +114,7 @@
   .zfp .evt.open .links{display:block}
   .zfp .evt .links .src{margin:6px 0 0;background:var(--panel)}
 
-  /* Pantallas tÃ¡ctiles: objetivos mÃ¡s grandes */
+  /* Pantallas táctiles: objetivos más grandes */
   @media (hover:none){
     .zfp .src{padding:11px 12px;min-height:44px}
     .zfp .evt>.head{padding:11px 12px;min-height:44px}
@@ -122,29 +122,29 @@
   }
 </style>
 
-<!-- AquÃ­ se monta el reproductor. AÃ±ade atributos data-* si quieres
-     sobrescribir el tÃ­tulo/fuentes por defecto. -->
+<!-- Aquí se monta el reproductor. Añade atributos data-* si quieres
+     sobrescribir el título/fuentes por defecto. -->
 <div class="zfp" data-zfp></div>
 
 <script>
 (function () {
   'use strict';
 
-  /* ---------- ConfiguraciÃ³n por defecto (se puede sobrescribir) ---------- */
+  /* ---------- Configuración por defecto (se puede sobrescribir) ---------- */
   var SITE = 'https://bp.zicotv.cc';
   var DEFAULT = {
     title: 'TFLIX',
-    meta: 'MiÃ©rcoles, 2 de diciembre de 2026 Â· Partidos en directo',
+    meta: 'Miércoles, 2 de diciembre de 2026 · Partidos en directo',
     poster: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26bd.png',
     sources: [
         {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
         {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
         {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://zicotv.cc/api/player/4"},
         {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://zicotv.cc/api/player/9"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÃ©tico de Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÃ©tico de Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÃ©tico de Madrid",url: "https://zicotv.cc/api/player/4"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÃ©tico de Madrid",url: "https://zicotv.cc/api/player/9"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://zicotv.cc/api/player/4"},
+        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - Atlético de Madrid",url: "https://zicotv.cc/api/player/9"},
         {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
         {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
         {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
@@ -400,7 +400,7 @@
 
         shakaInstance.addEventListener('error', function (ev) {
           var detail = ev && ev.detail;
-          showNote('Error de reproducciÃ³n: ' + ((detail && detail.message) || 'DRM'));
+          showNote('Error de reproducción: ' + ((detail && detail.message) || 'DRM'));
         });
 
         shakaInstance.load(url).then(function () {
@@ -492,7 +492,7 @@
     /* ---------- Lista de fuentes ---------- */
     function normLabel(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
-    /* Etiqueta genÃ©rica: no revela el destino del enlace */
+    /* Etiqueta genérica: no revela el destino del enlace */
     function linkName() { return 'canal'; }
 
     function makeItem(url, label, eventLabel, drm) {
@@ -592,7 +592,7 @@
       qualityApply(qualityEl.value === 'auto' ? null : qualityTracks[Number(qualityEl.value)]);
     });
 
-    /* Agrandar el reproductor (funciona con iframe, vÃ­deo, HLS y DASH) */
+    /* Agrandar el reproductor (funciona con iframe, vídeo, HLS y DASH) */
     function syncFsButton() {
       var on = document.fullscreenElement === stage;
       fsEl.textContent = on ? '\u2715' : '\u26f6';
@@ -618,7 +618,7 @@
     return root.__zfp;
   }
 
-  /* ---------- API pÃºblica + auto-montaje ---------- */
+  /* ---------- API pública + auto-montaje ---------- */
   window.ZFP = { init: init, config: DEFAULT };
 
   function boot() {
@@ -633,17 +633,17 @@
 </script>
 
 <!-- ------------------------------------------------------------
-     EJEMPLO: otro evento con configuraciÃ³n propia.
+     EJEMPLO: otro evento con configuración propia.
      (Descomenta y define window.ZFP_CONFIG ANTES de este script,
-      o llama a ZFP.init() despuÃ©s.)
+      o llama a ZFP.init() después.)
 
      window.ZFP_CONFIG = {
-       title: 'EspaÃ±a vs Italia',
-       meta: 'Amistoso Â· 20/11/2026 21:00 Â· Estadio Santiago BernabÃ©u',
+       title: 'España vs Italia',
+       meta: 'Amistoso · 20/11/2026 21:00 · Estadio Santiago Bernabéu',
        poster: 'https://ejemplo.com/poster.jpg',
        sources: [
          { group: 'ZicoTV', label: 'La 1', url: 'https://bp.zicotv.cc/api/player/1' },
-         { group: 'English', label: 'ESPN Â· HD', url: 'https://dlhd.pk/stream/stream-149.php' }
+         { group: 'English', label: 'ESPN · HD', url: 'https://dlhd.pk/stream/stream-149.php' }
        ]
      };
      ------------------------------------------------------------ -->
