@@ -2,36 +2,36 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>TFLIX ∑ 02/12/2026</title>
+<title>HO03</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
 
 <!-- ============================================================
-     FRAGMENTO B ∑ Reproductor + fuentes  (CONFIGURABLE)
+     FRAGMENTO B ¬∑ Reproductor + fuentes  (CONFIGURABLE)
      ------------------------------------------------------------
-     Igual que el fragmento A, pero el tÌtulo y las fuentes se
-     pasan por par·metro, asÌ sirve para CUALQUIER evento.
+     Igual que el fragmento A, pero el t√≠tulo y las fuentes se
+     pasan por par√°metro, as√≠ sirve para CUALQUIER evento.
 
      Formas de usarlo (elige una):
        1) Define window.ZFP_CONFIG ANTES de este script.
        2) Pon atributos data-* en el div:  data-title, data-meta,
           data-poster, data-sources='[{"group":"...","label":"...","url":"..."}]'
-       3) Llama despuÈs:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
+       3) Llama despu√©s:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
 
      Puedes poner VARIOS <div data-zfp> y cada uno monta su reproductor.
      Sin chat, sin anuncios, sin scripts de terceros.
      ============================================================ -->
 
-<!-- AdaptaciÛn al dispositivo: si tu p·gina no lo tiene ya, aÒade esta
-     etiqueta en el <head>. Sin ella, los mÛviles no aplican el diseÒo
+<!-- Adaptaci√≥n al dispositivo: si tu p√°gina no lo tiene ya, a√±ade esta
+     etiqueta en el <head>. Sin ella, los m√≥viles no aplican el dise√±o
      responsive (usan un ancho de 980px). -->
 
 <style>
-  /* ===== Adaptado a la resoluciÛn del dispositivo (responsive) ===== */
+  /* ===== Adaptado a la resoluci√≥n del dispositivo (responsive) ===== */
   .zfp{--bg:#0f1015;--panel:#161821;--panel2:#1c1f2b;--line:#282c3a;--txt:#e9ecf3;
     --dim:#98a2b8;--accent:#e50914;--accent2:#3ea6ff;--ok:#39d98a;
-    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en mÛvil se apila */
+    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en m√≥vil se apila */
     background:var(--bg);color:var(--txt);
     padding:clamp(10px,2.4vw,16px);border-radius:14px;
     font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -55,7 +55,7 @@
   /* Alto 16:9 con respaldo para Safari < 15 (sin aspect-ratio) */
   @supports (aspect-ratio:16/9){ .zfp .stage{aspect-ratio:16/9} }
   @supports not (aspect-ratio:16/9){ .zfp .stage::before{content:"";display:block;padding-top:56.25%} }
-  /* MÛvil apaisado: limita el alto para que quepan las fuentes */
+  /* M√≥vil apaisado: limita el alto para que quepan las fuentes */
   @media (max-height:560px) and (orientation:landscape){
     .zfp .stage{max-height:72vh;margin-inline:auto}
   }
@@ -114,7 +114,7 @@
   .zfp .evt.open .links{display:block}
   .zfp .evt .links .src{margin:6px 0 0;background:var(--panel)}
 
-  /* Pantallas t·ctiles: objetivos m·s grandes */
+  /* Pantallas t√°ctiles: objetivos m√°s grandes */
   @media (hover:none){
     .zfp .src{padding:11px 12px;min-height:44px}
     .zfp .evt>.head{padding:11px 12px;min-height:44px}
@@ -122,85 +122,83 @@
   }
 </style>
 
-<!-- AquÌ se monta el reproductor. AÒade atributos data-* si quieres
-     sobrescribir el tÌtulo/fuentes por defecto. -->
+<!-- Aqu√≠ se monta el reproductor. A√±ade atributos data-* si quieres
+     sobrescribir el t√≠tulo/fuentes por defecto. -->
 <div class="zfp" data-zfp></div>
 
 <script>
 (function () {
   'use strict';
 
-  /* ---------- ConfiguraciÛn por defecto (se puede sobrescribir) ---------- */
-  var SITE = 'https://bp.zicotv.cc';
+    /* ---------- Configuraci√É¬≥n por defecto (se puede sobrescribir) ---------- */
+   var SITE = 'https://zicotvhd.xyz';
   var DEFAULT = {
-    title: 'TFLIX',
-    meta: 'MiÈrcoles, 2 de diciembre de 2026 ∑ Partidos en directo',
-    poster: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26bd.png',
+    title: 'FUERA DE JUEGO',
+    meta: ' Martes, 15 de diciembre de 2026',
+    poster: 'https://png.pngtree.com/png-vector/20221122/ourmid/pngtree-football-offside-flag-png-image_6454641.png',
+       
     sources: [
-        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
-        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
-        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://zicotv.cc/api/player/4"},
-        {group: "02/12/26 LaLiga",label: "19:00  Real Sociedad - Real Madrid",url: "https://zicotv.cc/api/player/9"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÈtico de Madrid",url: "https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÈtico de Madrid",url: "https://streamxhd.click/live2.php?stream=daznlaliga"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÈtico de Madrid",url: "https://zicotv.cc/api/player/4"},
-        {group: "02/12/26 LaLiga",label: "21:30  FC Barcelona - AtlÈtico de Madrid",url: "https://zicotv.cc/api/player/9"},
-        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "20:30  Chelsea - Crystal Palace",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "20:30  Hull City - Nottingham Forest",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "20:30  Liverpool - Sunderland",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "20:30  Manchester City - Leeds United",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "21:15  Aston Villa - Everton",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "21:15  Bournemouth - Brighton",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "21:15  Brentford - Arsenal",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}},
-        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",drm: {"kid":"69a5aa835a061ce64a630d1046727e40","key":"d02feac8a999bd06bf4059bf33411749"}},
-        {group: "02/12/26 Premier League",label: "21:15  Newcastle - Manchester United",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Copa del Rey",label: "19:00  Club Portugalete - RC Deportivo",url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"},
-        {group: "02/12/26 Copa del Rey",label: "19:00  Club Portugalete - RC Deportivo",url: "https://zicotv.cc/api/player/9"},
-        {group: "02/12/26 Copa del Rey",label: "19:00  Club Portugalete - RC Deportivo",url: "https://zicotv.cc/api/player/19"},
-        {group: "02/12/26 Copa del Rey",label: "21:00  Sestao River - Villarreal",url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"},
-        {group: "02/12/26 Copa del Rey",label: "21:00  Sestao River - Villarreal",url: "https://zicotv.cc/api/player/9"},
-        {group: "02/12/26 Copa del Rey",label: "21:00  Sestao River - Villarreal",url: "https://zicotv.cc/api/player/19"},
-        {group: "02/12/26 Copa del Rey",label: "21:00  Arosa - Celta de Vigo",url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"},
-        {group: "02/12/26 Copa del Rey",label: "21:00  Arosa - Celta de Vigo",url: "https://zicotv.cc/api/player/9"},
-        {group: "02/12/26 Copa del Rey",label: "21:00  Arosa - Celta de Vigo",url: "https://zicotv.cc/api/player/19"},
-        {group: "02/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://zicotv.cc/api/player/19"},
+ 
+
+
+{ group: '15/12/26 Copa1 del Rey',  label: '19:00  Europa - M√°laga', url:   SITE + '/api/player/8'},
+
+{ group: '15/12/26 Copa2 del Rey',  label: '19:00  Zamora - Betis', url:   SITE + '/api/player/22'},  
+
+{ group: '15/12/26 Copa3 del Rey',  label: '21:00  Zaragoza - FC Barcelona', url:  'https://streamtp99a.sbs/global2.php?stream=espn5'}, 
+
+{ group: '15/12/26 Copa4 del Rey',  label: '21:00  Cartagena - Sevilla', url:  SITE + '/api/player/42771'},
+
+{ group: '15/12/26 Copa4 del Rey',  label: '21:00  Cartagena - Sevilla', url:  SITE + '/api/player/4'}, 
+
+{ group: '15/12/26 Copa5 del Rey',  label: '21:00  Antequera - Villarreal', url:  'https://streamtp99a.sbs/global2.php?stream=espn5'}, 
+
+{ group: '16/12/26 Copa1 del Rey',  label: '19:00  Girona - Alav√©s', url:   SITE + '/api/player/8'},
+
+{ group: '16/12/26 Copa2 del Rey',  label: '19:00  Reddis - Real Sociedad', url:   SITE + '/api/player/2'},  
+
+{ group: '16/12/26 Copa3 del Rey',  label: '21:00  Arosa - Atl√©tico de Madrid', url:  SITE + '/api/player/42771'},   
+{ group: '16/12/26 Copa3 del Rey',  label: '21:00  Arosa - Atl√©tico de Madrid', url:  SITE + '/api/player/4'},   
+
+{ group: '16/12/26 Copa4 del Rey',  label: '21:00  Mirand√©s - Deportivo La Coru√±a', url:  SITE + '/api/player/41'},  
+
+{ group: '16/12/26 Copa5 del Rey',  label: '21:00  Rayo Majadahonda - Osasuna', url:  SITE + '/api/player/5'},  
+
+{ group: '16/12/26 Copa6 del Rey',  label: '21:00  Sant Andreu - Valencia', url:  SITE + '/api/player/22'},  
+  
+
+{ group: '17/12/26 Copa1 del Rey',  label: '19:00  FC Andorra - Tenerife', url:   SITE + '/api/player/2'},
+
+{ group: '17/12/26 Copa2 del Rey',  label: '19:00  C√°diz - Sporting de Gij√≥n', url:   SITE + '/api/player/2'},  
+
+{ group: '17/12/26 UEFA Conference League',  label: '21:00  AJAX - Getafe', url:   SITE + '/api/player/6'},
+
+{ group: '17/12/26 Copa3 del Rey',  label: '21:00  Granada - Athletic Club de Bilbao', url:  SITE + '/api/player/22'},
+
+{ group: '17/12/26 Copa4 del Rey',  label: '21:00  Real √Åvila - Real Madrid', url:  SITE + '/api/player/4'},
+{ group: '17/12/26 Copa4 del Rey',  label: '21:00  Real √Åvila - Real Madrid', url:  SITE + '/api/player/42771'},
+
+{ group: '18/12/26 Bundesliga',  label: '20:30  Bayer M√∫nich - Werder Bremen', url:  SITE + '/api/player/4'},
+
+{ group: '19/12/26 Liga1 EA Sports',  label: '14:00  Sevilla - Racing de Santander', url:  SITE + '/api/player/1'},
+
+{ group: '19/12/26 Liga1 EA Sports',  label: '14:00  Sevilla - Racing de Santander',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' },
+
+{ group: '19/12/26 Liga2 EA Sports',  label: '16:15  Valencia - Espanyol', url:  SITE + '/api/player/4'},
+{ group: '19/12/26 Liga2 EA Sports',  label: '16:15  Valencia - Espanyol', url:  SITE + '/api/player/42771'},
+
+{ group: '19/12/26 Liga3 EA Sports',  label: '18:30  Osasuna - Villarreal', url:  SITE + '/api/player/22'},
+
+{ group: '19/12/26 Liga4 EA Sports',  label: '21:00  Barcelona FC - Real Sociedad', url:  SITE + '/api/player/4'},
+
+{ group: '19/12/26 Liga4 EA Sports',  label: '21:00  Barcelona FC - Real Sociedad', url:  SITE + '/api/player/42771'},
+       
+{ group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
+{ group: '00/12/26 Liga1 EA',  label: 'DLiga', url:  'https://kpores.ru/embed/dazn-laliga' }, 
+      
+       
         {group: "02/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
-        {group: "02/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 DFB-Pokal",label: "18:00  Bayer Leverkusen - RB Leipzig",url: "https://zicotv.cc/api/player/19"},
-        {group: "02/12/26 DFB-Pokal",label: "18:00  Bayer Leverkusen - RB Leipzig",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
-        {group: "02/12/26 DFB-Pokal",label: "18:00  Bayer Leverkusen - RB Leipzig",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 DFB-Pokal",label: "20:45  VfL Bochum - Augsburg",url: "https://zicotv.cc/api/player/19"},
-        {group: "02/12/26 DFB-Pokal",label: "20:45  VfL Bochum - Augsburg",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
-        {group: "02/12/26 DFB-Pokal",label: "20:45  VfL Bochum - Augsburg",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 DFB-Pokal",label: "20:45  Eintracht Frankfurt - Borussia Dortmund",url: "https://zicotv.cc/api/player/19"},
-        {group: "02/12/26 DFB-Pokal",label: "20:45  Eintracht Frankfurt - Borussia Dortmund",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
-        {group: "02/12/26 DFB-Pokal",label: "20:45  Eintracht Frankfurt - Borussia Dortmund",url: "https://zicotv.cc/api/player/2"},
-        {group: "02/12/26 Escocia",label: "20:45  Dundee - Celtic",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/m6sqanvm2m/out/v1/f6beb46c6e9a4132ad739f3ca27df6aa/cenc.mpd",drm: {"kid":"1444f4235529f183f0a5a486befe9cdb","key":"e5e3fec67a1bb3472a2089c8a0a2557f"}},
-        {group: "02/12/26 Escocia",label: "20:45  Dundee - Celtic",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/bcj3iscpd6/out/v1/fcd137b391214f7cb99dd4d7be90ca87/cenc.mpd",drm: {"kid":"1a5df53609ebc9857898c490f4724918","key":"77f62980d582ec541280796acf8b2d19"}}
-    ]
+        
   };
 
   /* ---------- Utilidades ---------- */
@@ -400,7 +398,7 @@
 
         shakaInstance.addEventListener('error', function (ev) {
           var detail = ev && ev.detail;
-          showNote('Error de reproducciÛn: ' + ((detail && detail.message) || 'DRM'));
+          showNote('Error de reproducci√≥n: ' + ((detail && detail.message) || 'DRM'));
         });
 
         shakaInstance.load(url).then(function () {
@@ -492,7 +490,7 @@
     /* ---------- Lista de fuentes ---------- */
     function normLabel(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
-    /* Etiqueta genÈrica: no revela el destino del enlace */
+    /* Etiqueta gen√©rica: no revela el destino del enlace */
     function linkName() { return 'canal'; }
 
     function makeItem(url, label, eventLabel, drm) {
@@ -592,7 +590,7 @@
       qualityApply(qualityEl.value === 'auto' ? null : qualityTracks[Number(qualityEl.value)]);
     });
 
-    /* Agrandar el reproductor (funciona con iframe, vÌdeo, HLS y DASH) */
+    /* Agrandar el reproductor (funciona con iframe, v√≠deo, HLS y DASH) */
     function syncFsButton() {
       var on = document.fullscreenElement === stage;
       fsEl.textContent = on ? '\u2715' : '\u26f6';
@@ -618,7 +616,7 @@
     return root.__zfp;
   }
 
-  /* ---------- API p˙blica + auto-montaje ---------- */
+  /* ---------- API p√∫blica + auto-montaje ---------- */
   window.ZFP = { init: init, config: DEFAULT };
 
   function boot() {
@@ -633,17 +631,17 @@
 </script>
 
 <!-- ------------------------------------------------------------
-     EJEMPLO: otro evento con configuraciÛn propia.
+     EJEMPLO: otro evento con configuraci√≥n propia.
      (Descomenta y define window.ZFP_CONFIG ANTES de este script,
-      o llama a ZFP.init() despuÈs.)
+      o llama a ZFP.init() despu√©s.)
 
      window.ZFP_CONFIG = {
-       title: 'EspaÒa vs Italia',
-       meta: 'Amistoso ∑ 20/11/2026 21:00 ∑ Estadio Santiago BernabÈu',
+       title: 'Espa√±a vs Italia',
+       meta: 'Amistoso ¬∑ 20/11/2026 21:00 ¬∑ Estadio Santiago Bernab√©u',
        poster: 'https://ejemplo.com/poster.jpg',
        sources: [
          { group: 'ZicoTV', label: 'La 1', url: 'https://bp.zicotv.cc/api/player/1' },
-         { group: 'English', label: 'ESPN ∑ HD', url: 'https://dlhd.pk/stream/stream-149.php' }
+         { group: 'English', label: 'ESPN ¬∑ HD', url: 'https://dlhd.pk/stream/stream-149.php' }
        ]
      };
      ------------------------------------------------------------ -->
