@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>HO03</title>
+<title>FUERA DE JUEGO</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
      <!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
      etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
@@ -134,76 +134,72 @@
   'use strict';
 
     /* ---------- ConfiguraciÃ³n por defecto (se puede sobrescribir) ---------- */
-   var SITE = 'https://zicotvhd.xyz';
+   var SITE = 'https://zicotvgo.sbs';
   var DEFAULT = {
     title: 'FUERA DE JUEGO',
-    meta: ' Martes, 15 de diciembre de 2026',
+    meta: ' Domingo, 20 de diciembre de 2026',
     poster: 'https://png.pngtree.com/png-vector/20221122/ourmid/pngtree-football-offside-flag-png-image_6454641.png',
        
     sources: [
  
 
 
-{ group: '15/12/26 Copa1 del Rey',  label: '19:00  Europa - Málaga', url:   SITE + '/api/player/8'},
-{ group: '15/12/26 Copa1 del Rey',  label: '19:00  Europa - Málaga', url:   'https://stream85x.sbs/global1.php?channel=espnplus1'},         
-{ group: '15/12/26 Copa1 del Rey',  label: '19:00  Europa - Málaga', url:   'https://streamtp99a.sbs/global1.php?stream=disney2'},         
+{ group: '20/12/26 Liga1 ACB',  label: '12:30  Baskonia - Andorra', url:  SITE + '/api/player/63955'},
 
-{ group: '15/12/26 Copa2 del Rey',  label: '19:00  Zamora - Betis', url:   SITE + '/api/player/22'},  
-{ group: '15/12/26 Copa2 del Rey',  label: '19:00  Zamora - Betis', url:   'https://stream85x.sbs/global2.php?channel=espnplus2'},          
+{ group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - Málaga', url:  SITE + '/api/player/1'},   
+{ group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - Málaga', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+         { group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - Málaga', url:  'https://streamtp99a.sbs/global2.php?stream=espn2'},
+
+{ group: '20/12/26 Liga1 Hypermotion',  label: '14:00  Albacete - Mallorca', url:  SITE + '/api/player/12'},
+
+{ group: '20/12/26 Premier1 League',  label: '15:00  Brighton - Ipswich Town', url:  SITE + '/api/player/2'},
+{ group: '20/12/26 Premier1 League',  label: '15:00  Brighton - Ipswich Town', url: 'https://streamtp99a.sbs/global1.php?stream=universo'},  
+{ group: '20/12/26 Premier2 League',  label: '15:00  Nottingham - Everton', url:  SITE + '/api/player/3'},
+{ group: '20/12/26 Premier3 League',  label: '15:00  Sunderland - Crystal Palace', url:  SITE + '/api/player/34'},
+
+{ group: '20/12/26 Liga2 Hypermotion',  label: '16:15  Tenerife - Oviedo', url:  SITE + '/api/player/12'},
+         
+{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  SITE + '/api/player/22'},
+{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  SITE + '/api/player/4'},
+{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  SITE + '/api/player/42771'},
+  { group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  'https://streamtp99a.sbs/global2.php?stream=espn2'},
+
+{ group: '20/12/26 Liga2 ACB',  label: '17:00  Bilbao Basket - Barcelona', url:  SITE + '/api/player/47001'},
+
+{ group: '20/12/26 Premier4 League',  label: '17:30  Arsenal - Manchester United', url:  SITE + '/api/player/2'},
+{ group: '20/12/26 Premier4 League',  label: '17:30  Arsenal - Manchester United', url:  'https://streamtp99a.sbs/global2.php?stream=telemundo'},
+{ group: '20/12/26 Premier4 League',  label: '17:30  Arsenal - Manchester United', url:  'https://stream85x.sbs/global1.php?channel=espn'},  
+         
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url:  SITE + '/api/player/4'},
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url:  SITE + '/api/player/22'},        
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url:  SITE + '/api/player/42771'},
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url: 'https://streamtp99a.sbs/global2.php?stream=espn2'},
+         
+{ group: '20/12/26 Liga4 EA Sports',  label: '18:30  Getafe - Levanté', url:  SITE + '/api/player/15'},   
+{ group: '20/12/26 Liga4 EA Sports',  label: '18:30  Getafe - Levanté', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
 
 
-{ group: '15/12/26 Copa3 del Rey',  label: '21:00  Zaragoza - FC Barcelona', url:  'https://rtvelivestream.rtve.es/rtvesec/la1/la1_main_dvr.m3u8'},  
-{ group: '15/12/26 Copa3 del Rey',  label: '21:00  Zaragoza - FC Barcelona', url:  ' https://stream85x.sbs/global1.php?channel=espn2ar  '},           
-{ group: '15/12/26 Copa3 del Rey',  label: '21:00  Zaragoza - FC Barcelona', url:  'https://streamtp99a.sbs/global2.php?stream=espnplus1'},  
-{ group: '15/12/26 Copa3 del Rey',  label: '21:00  Zaragoza - FC Barcelona', url:  'https://stream85x.sbs/global1.php?channel=espnplus3'},  
-{ group: '15/12/26 Copa4 del Rey',  label: '21:00  Cartagena - Sevilla', url:  SITE + '/api/player/42771'},
+{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  SITE + '/api/player/12'},
+{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  'https://streamtp99a.sbs/global2.php?stream=laligahypermotion'},
+{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  'https://streamx723.sbs/global2.php?channel=hyper1'},
+{ group: '20/12/26 Liga4 Hypermotion',  label: '18:30  Andorra - Cadiz', url:  SITE + '/api/player/24'},
+ { group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  'https://streamx723.sbs/global2.php?channel=hyper2'},        
 
-{ group: '15/12/26 Copa4 del Rey',  label: '21:00  Cartagena - Sevilla', url:  SITE + '/api/player/4'}, 
-
-{ group: '15/12/26 Copa5 del Rey',  label: '21:00  Antequera - Villarreal', url:  'https://streamtp99a.sbs/global2.php?stream=espn5'}, 
-
-{ group: '16/12/26 Copa1 del Rey',  label: '19:00  Girona - Alavés', url:   SITE + '/api/player/8'},
-
-{ group: '16/12/26 Copa2 del Rey',  label: '19:00  Reddis - Real Sociedad', url:   SITE + '/api/player/2'},  
-
-{ group: '16/12/26 Copa3 del Rey',  label: '21:00  Arosa - Atlético de Madrid', url:  SITE + '/api/player/42771'},   
-{ group: '16/12/26 Copa3 del Rey',  label: '21:00  Arosa - Atlético de Madrid', url:  SITE + '/api/player/4'},   
-
-{ group: '16/12/26 Copa4 del Rey',  label: '21:00  Mirandés - Deportivo La Coruña', url:  SITE + '/api/player/41'},  
-
-{ group: '16/12/26 Copa5 del Rey',  label: '21:00  Rayo Majadahonda - Osasuna', url:  SITE + '/api/player/5'},  
-
-{ group: '16/12/26 Copa6 del Rey',  label: '21:00  Sant Andreu - Valencia', url:  SITE + '/api/player/22'},  
-  
-
-{ group: '17/12/26 Copa1 del Rey',  label: '19:00  FC Andorra - Tenerife', url:   SITE + '/api/player/2'},
-
-{ group: '17/12/26 Copa2 del Rey',  label: '19:00  Cádiz - Sporting de Gijón', url:   SITE + '/api/player/2'},  
-
-{ group: '17/12/26 UEFA Conference League',  label: '21:00  AJAX - Getafe', url:   SITE + '/api/player/6'},
-
-{ group: '17/12/26 Copa3 del Rey',  label: '21:00  Granada - Athletic Club de Bilbao', url:  SITE + '/api/player/22'},
-
-{ group: '17/12/26 Copa4 del Rey',  label: '21:00  Real Ávila - Real Madrid', url:  SITE + '/api/player/4'},
-{ group: '17/12/26 Copa4 del Rey',  label: '21:00  Real Ávila - Real Madrid', url:  SITE + '/api/player/42771'},
-
-{ group: '18/12/26 Bundesliga',  label: '20:30  Bayer Múnich - Werder Bremen', url:  SITE + '/api/player/4'},
-
-{ group: '19/12/26 Liga1 EA Sports',  label: '14:00  Sevilla - Racing de Santander', url:  SITE + '/api/player/1'},
-
-{ group: '19/12/26 Liga1 EA Sports',  label: '14:00  Sevilla - Racing de Santander',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' },
-
-{ group: '19/12/26 Liga2 EA Sports',  label: '16:15  Valencia - Espanyol', url:  SITE + '/api/player/4'},
-{ group: '19/12/26 Liga2 EA Sports',  label: '16:15  Valencia - Espanyol', url:  SITE + '/api/player/42771'},
-
-{ group: '19/12/26 Liga3 EA Sports',  label: '18:30  Osasuna - Villarreal', url:  SITE + '/api/player/22'},
-
-{ group: '19/12/26 Liga4 EA Sports',  label: '21:00  Barcelona FC - Real Sociedad', url:  SITE + '/api/player/4'},
-
-{ group: '19/12/26 Liga4 EA Sports',  label: '21:00  Barcelona FC - Real Sociedad', url:  SITE + '/api/player/42771'},
-       
+{ group: '20/12/26 Liga3 ACB',  label: '19:00  Basket Zaragoza - Real Madrid', url:  SITE + '/api/player/42816'},
+{ group: '20/12/26 Serie A',  label: '20:45  Atalanta - Nápoles', url:   'https://streamtp99a.sbs/global2.php?stream=espn3'},
+{ group: '20/12/26 Serie A',  label: '20:45  Atalanta - Nápoles', url:   'https://streamtp99a.sbs/global1.php?stream=espn3'},
+{ group: '20/12/26 Liga5 EA Sports',  label: '21:00  Deportivo La Coruña - Real Madrid', url:  SITE + '/api/player/1'},   
+{ group: '20/12/26 Liga5 EA Sports',  label: '21:00  Deportivo La Coruña - Real Madrid', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
 { group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
-{ group: '00/12/26 Liga1 EA',  label: 'DLiga', url:  'https://kpores.ru/embed/dazn-laliga' }, 
+{ group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://streamtp99a.sbs/global2.php?stream=dsports' },
+{ group: '20/12/26 Liga5 Hypermotion',  label: '18:30  Castellón - Granada', url:  SITE + '/api/player/12'},
+
+
+{ group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
+
+
+
+{ group: '00/01/27 Sky',  label: 'DLiga', url:  'https://tflix.su/channel/sky-sports-football-fhd-0f0c1894' }, 
       
        
  {group: "00/12/26 DFB-Pokal",label: "18:00  Kaiserslautern - Freiburg",url: "https://cache4.zapitv.com/live/eds_c2/eurosport_1_hd/dash_live_ez/eurosport_1_hd.mpd",drm: {"kid":"0f4751abc997473d9138d17b5944be04","key":"a0aefedd2376a54b8b50f9b7c2d50ac7"}},
@@ -476,6 +472,15 @@
       }
     }
 
+    /* Lleva la página al inicio al elegir un canal */
+    function scrollToTop() {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    }
+
     function selectSource(btn, url, label, drm) {
       if (activeBtn) activeBtn.classList.remove('active');
       activeBtn = btn; if (btn) btn.classList.add('active');
@@ -485,6 +490,7 @@
       play(url, drm);
       nowEl.innerHTML = '<b>' + esc(label) + '</b>';
       fsEl.hidden = false;
+      scrollToTop();
     }
 
     function stop() {
