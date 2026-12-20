@@ -2,40 +2,42 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>FUERA DE JUEGO</title>
+<title>HO03</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-     <!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
-     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
+     <!-- Adaptaci�n al dispositivo: si tu p�gina no lo tiene ya, a�ade esta
+     etiqueta en el <head>. Sin ella, los m�viles no aplican el dise�o
      responsive (usan un ancho de 980px). -->
 </head>
 <body>
 
 <!-- ============================================================
-     FRAGMENTO B · Reproductor + fuentes  (CONFIGURABLE)
+     FRAGMENTO B � Reproductor + fuentes  (CONFIGURABLE)
      ------------------------------------------------------------
-     Igual que el fragmento A, pero el título y las fuentes se
-     pasan por parámetro, así sirve para CUALQUIER evento.
+     Igual que el fragmento A, pero el t�tulo y las fuentes se
+     pasan por par�metro, as� sirve para CUALQUIER evento.
 
      Formas de usarlo (elige una):
        1) Define window.ZFP_CONFIG ANTES de este script.
        2) Pon atributos data-* en el div:  data-title, data-meta,
           data-poster, data-sources='[{"group":"...","label":"...","url":"..."}]'
-       3) Llama después:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
+       3) Llama despu�s:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
 
      Puedes poner VARIOS <div data-zfp> y cada uno monta su reproductor.
      Sin chat, sin anuncios, sin scripts de terceros.
      ============================================================ -->
 
-<!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
-     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
+<!-- Adaptaci�n al dispositivo: si tu p�gina no lo tiene ya, a�ade esta
+     etiqueta en el <head>. Sin ella, los m�viles no aplican el dise�o
      responsive (usan un ancho de 980px). -->
 
 <style>
-  /* ===== Adaptado a la resolución del dispositivo (responsive) ===== */
+  /* ===== Adaptado a la resoluci�n del dispositivo (responsive) ===== */
+  /* Fondo de toda la p�gina en blanco */
+  html,body{margin:0;background:#e0e0e0}
   .zfp{--bg:#0f1015;--panel:#161821;--panel2:#1c1f2b;--line:#282c3a;--txt:#e9ecf3;
     --dim:#98a2b8;--accent:#e50914;--accent2:#3ea6ff;--ok:#39d98a;
-    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en móvil se apila */
-    background:var(--bg);color:var(--txt);
+    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en m�vil se apila */
+    background:#e0e0e0;color:#111;
     padding:clamp(10px,2.4vw,16px);border-radius:14px;
     font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     width:100%;max-width:100%;
@@ -46,8 +48,8 @@
   .zfp .ev{display:flex;gap:12px;align-items:center;margin-bottom:12px}
   .zfp .ev img{width:clamp(44px,11vw,60px);height:clamp(44px,11vw,60px);
     border-radius:10px;object-fit:cover;background:#000;flex:none}
-  .zfp .ev h1{margin:0;font-size:clamp(15px,4.4vw,18px);line-height:1.2}
-  .zfp .ev .m{color:var(--dim);font-size:clamp(11.5px,3.3vw,12.5px)}
+  .zfp .ev h1{margin:0;font-size:clamp(15px,4.4vw,18px);line-height:1.2;color:#111}
+  .zfp .ev .m{color:#555;font-size:clamp(11.5px,3.3vw,12.5px)}
   /* Reproductor a la izquierda y fuentes a la derecha en pantallas anchas.
      Por debajo de 820px se apila: el reproductor ocupa todo el ancho. */
   .zfp .grid{display:grid;gap:14px;align-items:start;
@@ -58,7 +60,7 @@
   /* Alto 16:9 con respaldo para Safari < 15 (sin aspect-ratio) */
   @supports (aspect-ratio:16/9){ .zfp .stage{aspect-ratio:16/9} }
   @supports not (aspect-ratio:16/9){ .zfp .stage::before{content:"";display:block;padding-top:56.25%} }
-  /* Móvil apaisado: limita el alto para que quepan las fuentes */
+  /* M�vil apaisado: limita el alto para que quepan las fuentes */
   @media (max-height:560px) and (orientation:landscape){
     .zfp .stage{max-height:72vh;margin-inline:auto}
   }
@@ -74,17 +76,18 @@
   .zfp .note{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:9px 11px;
     font-size:12.5px;color:#cfd6e4;background:linear-gradient(transparent,rgba(0,0,0,.8))}
   .zfp .bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
-  .zfp .now{flex:1;min-width:160px;color:var(--dim);font-size:13px;
+  .zfp .now{flex:1;min-width:160px;color:#444;font-size:13px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .zfp .now b{color:var(--txt)}
+  .zfp .now b{color:#111}
   .zfp .btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
     border-radius:9px;padding:7px 11px;font:600 12.5px/1 inherit;cursor:pointer}
   .zfp .btn:hover{border-color:#3a4664;background:#222634}
   .zfp .qsel{max-width:140px;padding:6px 8px;font:600 12.5px/1 inherit;cursor:pointer}
-  .zfp aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  /* Los eventos deportivos (lista de fuentes) se mantienen en negro */
+  .zfp aside{background:#0f1015;color:var(--txt);border:1px solid var(--line);border-radius:12px;
     padding:11px;max-height:min(72vh,620px);overflow:auto;-webkit-overflow-scrolling:touch}
   @media (max-width:820px){ .zfp aside{max-height:none;overflow:visible} }
-  .zfp h2{margin:2px 0 10px;font-size:14px}
+  .zfp h2{margin:2px 0 10px;font-size:14px;color:#ffffff}
   .zfp .grp{margin-bottom:11px}
   .zfp .glabel{color:var(--dim);font-size:11px;text-transform:uppercase;
     letter-spacing:.6px;margin:0 0 6px 2px}
@@ -117,7 +120,7 @@
   .zfp .evt.open .links{display:block}
   .zfp .evt .links .src{margin:6px 0 0;background:var(--panel)}
 
-  /* Pantallas táctiles: objetivos más grandes */
+  /* Pantallas t�ctiles: objetivos m�s grandes */
   @media (hover:none){
     .zfp .src{padding:11px 12px;min-height:44px}
     .zfp .evt>.head{padding:11px 12px;min-height:44px}
@@ -125,15 +128,15 @@
   }
 </style>
 
-<!-- Aquí se monta el reproductor. Añade atributos data-* si quieres
-     sobrescribir el título/fuentes por defecto. -->
+<!-- Aqu� se monta el reproductor. A�ade atributos data-* si quieres
+     sobrescribir el t�tulo/fuentes por defecto. -->
 <div class="zfp" data-zfp></div>
 
 <script>
 (function () {
   'use strict';
 
-    /* ---------- ConfiguraciÃ³n por defecto (se puede sobrescribir) ---------- */
+    /* ---------- Configuración por defecto (se puede sobrescribir) ---------- */
    var SITE = 'https://zicotvgo.sbs';
   var DEFAULT = {
     title: 'FUERA DE JUEGO',
@@ -146,9 +149,9 @@
 
 { group: '20/12/26 Liga1 ACB',  label: '12:30  Baskonia - Andorra', url:  SITE + '/api/player/63955'},
 
-{ group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - Málaga', url:  SITE + '/api/player/1'},   
-{ group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - Málaga', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
-         { group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - Málaga', url:  'https://streamtp99a.sbs/global2.php?stream=espn2'},
+{ group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - M�laga', url:  SITE + '/api/player/1'},   
+{ group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - M�laga', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+         { group: '20/12/26 Liga1 EA Sports',  label: '14:00  Rayo Vallecano - M�laga', url:  'https://streamtp99a.sbs/global2.php?stream=espn2'},
 
 { group: '20/12/26 Liga1 Hypermotion',  label: '14:00  Albacete - Mallorca', url:  SITE + '/api/player/12'},
 
@@ -159,10 +162,10 @@
 
 { group: '20/12/26 Liga2 Hypermotion',  label: '16:15  Tenerife - Oviedo', url:  SITE + '/api/player/12'},
          
-{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  SITE + '/api/player/22'},
-{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  SITE + '/api/player/4'},
-{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  SITE + '/api/player/42771'},
-  { group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atlético de Madrid', url:  'https://streamtp99a.sbs/global2.php?stream=espn2'},
+{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atl�tico de Madrid', url:  SITE + '/api/player/22'},
+{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atl�tico de Madrid', url:  SITE + '/api/player/4'},
+{ group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atl�tico de Madrid', url:  SITE + '/api/player/42771'},
+  { group: '20/12/26 Liga2 EA Sports',  label: '16:15  Celta de Vigo - Atl�tico de Madrid', url:  'https://streamtp99a.sbs/global2.php?stream=espn2'},
 
 { group: '20/12/26 Liga2 ACB',  label: '17:00  Bilbao Basket - Barcelona', url:  SITE + '/api/player/47001'},
 
@@ -170,29 +173,29 @@
 { group: '20/12/26 Premier4 League',  label: '17:30  Arsenal - Manchester United', url:  'https://streamtp99a.sbs/global2.php?stream=telemundo'},
 { group: '20/12/26 Premier4 League',  label: '17:30  Arsenal - Manchester United', url:  'https://stream85x.sbs/global1.php?channel=espn'},  
          
-{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url:  SITE + '/api/player/4'},
-{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url:  SITE + '/api/player/22'},        
-{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url:  SITE + '/api/player/42771'},
-{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alavés - Elche', url: 'https://streamtp99a.sbs/global2.php?stream=espn2'},
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alav�s - Elche', url:  SITE + '/api/player/4'},
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alav�s - Elche', url:  SITE + '/api/player/22'},        
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alav�s - Elche', url:  SITE + '/api/player/42771'},
+{ group: '20/12/26 Liga3 EA Sports',  label: '18:30  Deportivo Alav�s - Elche', url: 'https://streamtp99a.sbs/global2.php?stream=espn2'},
          
-{ group: '20/12/26 Liga4 EA Sports',  label: '18:30  Getafe - Levanté', url:  SITE + '/api/player/15'},   
-{ group: '20/12/26 Liga4 EA Sports',  label: '18:30  Getafe - Levanté', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+{ group: '20/12/26 Liga4 EA Sports',  label: '18:30  Getafe - Levant�', url:  SITE + '/api/player/15'},   
+{ group: '20/12/26 Liga4 EA Sports',  label: '18:30  Getafe - Levant�', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
 
 
-{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  SITE + '/api/player/12'},
-{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  'https://streamtp99a.sbs/global2.php?stream=laligahypermotion'},
-{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  'https://streamx723.sbs/global2.php?channel=hyper1'},
+{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gij�n - Legan�s', url:  SITE + '/api/player/12'},
+{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gij�n - Legan�s', url:  'https://streamtp99a.sbs/global2.php?stream=laligahypermotion'},
+{ group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gij�n - Legan�s', url:  'https://streamx723.sbs/global2.php?channel=hyper1'},
 { group: '20/12/26 Liga4 Hypermotion',  label: '18:30  Andorra - Cadiz', url:  SITE + '/api/player/24'},
- { group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gijón - Leganés', url:  'https://streamx723.sbs/global2.php?channel=hyper2'},        
+ { group: '20/12/26 Liga3 Hypermotion',  label: '18:30  Sporting de Gij�n - Legan�s', url:  'https://streamx723.sbs/global2.php?channel=hyper2'},        
 
 { group: '20/12/26 Liga3 ACB',  label: '19:00  Basket Zaragoza - Real Madrid', url:  SITE + '/api/player/42816'},
-{ group: '20/12/26 Serie A',  label: '20:45  Atalanta - Nápoles', url:   'https://streamtp99a.sbs/global2.php?stream=espn3'},
-{ group: '20/12/26 Serie A',  label: '20:45  Atalanta - Nápoles', url:   'https://streamtp99a.sbs/global1.php?stream=espn3'},
-{ group: '20/12/26 Liga5 EA Sports',  label: '21:00  Deportivo La Coruña - Real Madrid', url:  SITE + '/api/player/1'},   
-{ group: '20/12/26 Liga5 EA Sports',  label: '21:00  Deportivo La Coruña - Real Madrid', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+{ group: '20/12/26 Serie A',  label: '20:45  Atalanta - N�poles', url:   'https://streamtp99a.sbs/global2.php?stream=espn3'},
+{ group: '20/12/26 Serie A',  label: '20:45  Atalanta - N�poles', url:   'https://streamtp99a.sbs/global1.php?stream=espn3'},
+{ group: '20/12/26 Liga5 EA Sports',  label: '21:00  Deportivo La Coru�a - Real Madrid', url:  SITE + '/api/player/1'},   
+{ group: '20/12/26 Liga5 EA Sports',  label: '21:00  Deportivo La Coru�a - Real Madrid', url:  'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
 { group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
 { group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://streamtp99a.sbs/global2.php?stream=dsports' },
-{ group: '20/12/26 Liga5 Hypermotion',  label: '18:30  Castellón - Granada', url:  SITE + '/api/player/12'},
+{ group: '20/12/26 Liga5 Hypermotion',  label: '18:30  Castell�n - Granada', url:  SITE + '/api/player/12'},
 
 
 { group: '00/12/26 Liga5 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
@@ -403,7 +406,7 @@
 
         shakaInstance.addEventListener('error', function (ev) {
           var detail = ev && ev.detail;
-          showNote('Error de reproducción: ' + ((detail && detail.message) || 'DRM'));
+          showNote('Error de reproducci�n: ' + ((detail && detail.message) || 'DRM'));
         });
 
         shakaInstance.load(url).then(function () {
@@ -472,7 +475,7 @@
       }
     }
 
-    /* Lleva la página al inicio al elegir un canal */
+    /* Lleva la p�gina al inicio al elegir un canal */
     function scrollToTop() {
       try {
         window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
@@ -505,7 +508,7 @@
     /* ---------- Lista de fuentes ---------- */
     function normLabel(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
-    /* Etiqueta genérica: no revela el destino del enlace */
+    /* Etiqueta gen�rica: no revela el destino del enlace */
     function linkName() { return 'canal'; }
 
     function makeItem(url, label, eventLabel, drm) {
@@ -605,7 +608,7 @@
       qualityApply(qualityEl.value === 'auto' ? null : qualityTracks[Number(qualityEl.value)]);
     });
 
-    /* Agrandar el reproductor (funciona con iframe, vídeo, HLS y DASH) */
+    /* Agrandar el reproductor (funciona con iframe, v�deo, HLS y DASH) */
     function syncFsButton() {
       var on = document.fullscreenElement === stage;
       fsEl.textContent = on ? '\u2715' : '\u26f6';
@@ -631,7 +634,7 @@
     return root.__zfp;
   }
 
-  /* ---------- API pública + auto-montaje ---------- */
+  /* ---------- API p�blica + auto-montaje ---------- */
   window.ZFP = { init: init, config: DEFAULT };
 
   function boot() {
@@ -646,17 +649,17 @@
 </script>
 
 <!-- ------------------------------------------------------------
-     EJEMPLO: otro evento con configuración propia.
+     EJEMPLO: otro evento con configuraci�n propia.
      (Descomenta y define window.ZFP_CONFIG ANTES de este script,
-      o llama a ZFP.init() después.)
+      o llama a ZFP.init() despu�s.)
 
      window.ZFP_CONFIG = {
-       title: 'España vs Italia',
-       meta: 'Amistoso · 20/11/2026 21:00 · Estadio Santiago Bernabéu',
+       title: 'Espa�a vs Italia',
+       meta: 'Amistoso � 20/11/2026 21:00 � Estadio Santiago Bernab�u',
        poster: 'https://ejemplo.com/poster.jpg',
        sources: [
          { group: 'ZicoTV', label: 'La 1', url: 'https://bp.zicotv.cc/api/player/1' },
-         { group: 'English', label: 'ESPN · HD', url: 'https://dlhd.pk/stream/stream-149.php' }
+         { group: 'English', label: 'ESPN � HD', url: 'https://dlhd.pk/stream/stream-149.php' }
        ]
      };
      ------------------------------------------------------------ -->
